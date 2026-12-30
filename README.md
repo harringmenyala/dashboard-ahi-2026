@@ -4,7 +4,7 @@ Situs statis (HTML, CSS, JavaScript modul) yang membaca Google Sheets langsung d
 
 ## Menerbitkan di GitHub Pages
 
-1. Branch `main` berisi kode. Branch `gh-pages` berisi situs yang tayang: kode yang sama ditambah folder `data/`.
+1. Branch `main` berisi kode, tes, dan folder `data/`. Vercel menayangkan branch ini. Branch `gh-pages` berisi situs untuk GitHub Pages dengan folder `data/` yang sama; perbarui keduanya bersamaan.
 2. Buka **Settings > Pages**, pilih **Deploy from a branch**, lalu branch `gh-pages` dan folder `/ (root)`.
 3. Tunggu satu sampai dua menit, lalu buka alamat yang muncul di halaman itu.
 
@@ -17,7 +17,7 @@ Dashboard membaca **spreadsheet publik** yang hanya berisi kolom yang dipakai da
 - Spreadsheet publik harus dibagikan sebagai **Siapa saja yang memiliki link: Pelihat**.
 - Skrip penyalin dan alamat spreadsheet asli disimpan di luar repository. Jangan menambahkannya ke sini.
 - Untuk menampilkan kolom baru: tambahkan di daftar kolom skrip, lalu di `SOURCES`.
-- Selama `gid` di `js/config.js` masih kosong, situs membaca salinan statis di folder `data/` pada branch `gh-pages`. Setelah kelima `gid` diisi, situs membaca spreadsheet publik.
+- Selama `gid` di `js/config.js` masih kosong, situs membaca salinan statis di folder `data/`. Setelah kelima `gid` diisi, situs membaca spreadsheet publik.
 - Data bisa tertinggal paling lama sekitar satu jam dari spreadsheet asli.
 
 ## Pengaturan (`js/config.js`)
