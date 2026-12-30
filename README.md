@@ -4,8 +4,8 @@ Situs statis (HTML, CSS, JavaScript modul) yang membaca Google Sheets langsung d
 
 ## Menerbitkan di GitHub Pages
 
-1. Unggah seluruh isi folder ini ke akar repository (termasuk `.nojekyll`).
-2. Buka **Settings > Pages**, pilih **Deploy from a branch**, lalu branch `main` dan folder `/ (root)`.
+1. Branch `main` berisi kode. Branch `gh-pages` berisi situs yang tayang: kode yang sama ditambah folder `data/`.
+2. Buka **Settings > Pages**, pilih **Deploy from a branch**, lalu branch `gh-pages` dan folder `/ (root)`.
 3. Tunggu satu sampai dua menit, lalu buka alamat yang muncul di halaman itu.
 
 Untuk mencoba di komputer: `python3 -m http.server 8000`, lalu buka `http://localhost:8000`. Membuka `index.html` dengan klik dua kali tidak berfungsi karena browser memblokir modul JavaScript dari `file://`.
@@ -17,6 +17,7 @@ Dashboard membaca **spreadsheet publik** yang hanya berisi kolom yang dipakai da
 - Spreadsheet publik harus dibagikan sebagai **Siapa saja yang memiliki link: Pelihat**.
 - Skrip penyalin dan alamat spreadsheet asli disimpan di luar repository. Jangan menambahkannya ke sini.
 - Untuk menampilkan kolom baru: tambahkan di daftar kolom skrip, lalu di `SOURCES`.
+- Selama `gid` di `js/config.js` masih kosong, situs membaca salinan statis di folder `data/` pada branch `gh-pages`. Setelah kelima `gid` diisi, situs membaca spreadsheet publik.
 - Data bisa tertinggal paling lama sekitar satu jam dari spreadsheet asli.
 
 ## Pengaturan (`js/config.js`)
@@ -24,7 +25,6 @@ Dashboard membaca **spreadsheet publik** yang hanya berisi kolom yang dipakai da
 | Nama | Fungsi |
 |---|---|
 | `SHEET_ID`, `gid` | Lokasi spreadsheet publik dan tiap tabnya |
-| `BASELINE_TOWER` | Baseline 4.976 tower |
 | `CACHE_MINUTES` | Umur cache browser (10 menit). Tombol Refresh data melewati cache |
 | `AUTO_REFRESH_MINUTES` | Jeda pembaruan otomatis (15 menit) |
 | `SOURCES.*.columns` | Pemetaan kolom menurut teks header |

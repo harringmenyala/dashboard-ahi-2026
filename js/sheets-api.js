@@ -31,21 +31,28 @@ async function fetchOnce(url) {
   const t = setTimeout(() => ctl.abort(), FETCH_TIMEOUT_MS);
   try {
     const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
-    if (!r.ok) throw Object.assign(new Error(`Google Sheets menjawab HTTP ${r.status}`), { status: r.status });
+    if (!r.ok) throw Object.assign(new Error(`Sumber data menjawab HTTP ${r.status}`), { status: r.status });
     const text = await r.text();
     if (/^\s*<(!doctype|html)/i.test(text)) throw Object.assign(new Error('Sheet meminta login, artinya akses "siapa saja yang memiliki link" sudah dimatikan'), { status: 403 });
     return text;
   } catch (e) {
     if (e.name === 'AbortError') throw new Error('Waktu tunggu habis');
-    if (e instanceof TypeError) throw new Error('Tidak dapat terhubung ke Google Sheets (koneksi putus, diblokir jaringan, atau sheet tidak lagi dibagikan lewat link)');
+    if (e instanceof TypeError) throw new Error('Tidak dapat terhubung ke sumber data (koneksi putus, diblokir jaringan, atau sheet tidak lagi dibagikan lewat link)');
     throw e;
   } finally { clearTimeout(t); }
+}
+
+// Selama gid belum diisi, data dibaca dari salinan statis di folder data/ pada situs.
+// Waktunya memakai waktu salinan dibuat, bukan waktu halaman dibuka.
+async function loadSnapshot(key) {
+  const [meta, text] = await Promise.all([fetchOnce('data/meta.json'), fetchOnce(`data/${key}.csv`)]);
+  return { text, at: JSON.parse(meta).at, from: 'snapshot' };
 }
 
 const running = new Map();
 // Mengembalikan { text, at, from: 'network' | 'cache' | 'stale', error? }
 export function loadCSV(key, force = false) {
-  if (!SOURCES[key].gid) return Promise.reject(new Error('Spreadsheet publik sedang disiapkan, jadi data belum tersedia'));
+  if (!SOURCES[key].gid) return loadSnapshot(key);
   if (running.has(key)) return running.get(key);
   const p = (async () => {
     const id = `${SHEET_ID}:${SOURCES[key].gid}`;

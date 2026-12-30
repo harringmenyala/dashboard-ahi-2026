@@ -1,4 +1,4 @@
-import { AHI, COLOR, KOMPONEN, BASELINE_TOWER } from '../config.js';
+import { AHI, COLOR, KOMPONEN } from '../config.js';
 import { countBy, cross, fmt, pct, esc, single, top } from '../aggregation.js';
 import { matchWilayah } from '../filters.js';
 
@@ -14,8 +14,8 @@ export default {
   select: (d, f) => d.ahi.records.filter(r => matchWilayah(r, f) && (!f.kondisi || (r.ahi ?? 0) === +f.kondisi) && (!f.pemicu || pemicu(r).includes(f.pemicu))),
 
   view(rows, f, d, pick) {
-    const n = rows.length, polos = !Object.keys(f).length, c = countBy(rows, 'ahi');
-    const dinilai = rows.filter(r => r.ahi).length, pop = polos ? BASELINE_TOWER : n;
+    const n = rows.length, c = countBy(rows, 'ahi');
+    const dinilai = rows.filter(r => r.ahi).length;
     const v150 = rows.filter(r => r.teg === '150').length, v500 = rows.filter(r => r.teg === '500').length;
     const joints = [...(d.rekap?.perUpt ?? [])].filter(([u]) => !f.upt || u === f.upt);
     const js = k => joints.reduce((s, [, x]) => s + (x[k] ?? 0), 0);
@@ -38,11 +38,11 @@ export default {
 
     return {
       kpis: [
-        { label: 'Total tower', value: fmt(polos ? BASELINE_TOWER : n), note: polos ? `Baseline. Data detail: ${fmt(n)} tower` : 'Sesuai filter, dari data detail', lead: true },
+        { label: 'Total tower', value: fmt(n), note: 'Tower beridentitas unik di Eval_RST_Tower', lead: true },
         { label: 'Tower 150 kV', value: fmt(v150), note: 'SUTT, kolom Teg kV' },
         { label: 'Tower 500 kV', value: fmt(v500), note: 'SUTET, kolom Teg kV' },
         { label: 'Joint kabel SKTT/UGC', value: kabelOk ? fmt(j150 + j500) : '–', note: kabelOk ? `150 kV: ${fmt(j150)}, 500 kV: ${fmt(j500)}. Terpisah dari tower` : d.rekap ? 'Hanya tersedia per UPT dan tegangan' : 'Rekap RST gagal dimuat' },
-        { label: 'Sudah di-assessment', value: pct(dinilai, pop), note: `${fmt(dinilai)} dari ${fmt(pop)} tower punya skor AHI` },
+        { label: 'Sudah di-assessment', value: pct(dinilai, n), note: `${fmt(dinilai)} dari ${fmt(n)} tower punya skor AHI` },
       ],
       scale: AHI.map(a => ({ ...a, n: c.get(a.v) ?? 0, share: pct(c.get(a.v) ?? 0, dinilai) })),
       insights: !n ? [] : [

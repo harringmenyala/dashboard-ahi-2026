@@ -3,7 +3,6 @@
 // bukan spreadsheet asli. Jangan pernah menulis alamat spreadsheet asli di repository ini.
 
 export const SHEET_ID = '1NJiZItZXQhLV2foTI0QfOiFX1F67venakyay4c4jvLs';
-export const BASELINE_TOWER = 4976; // Ditetapkan pemilik sistem. Jangan disesuaikan ke rekap sheet.
 export const CACHE_MINUTES = 10;
 export const AUTO_REFRESH_MINUTES = 15;
 export const FETCH_TIMEOUT_MS = 90_000;

@@ -79,8 +79,8 @@ Kriteria buruk menurut header sheet: R ≥ 10 Ω; untuk lima tower terdekat GI, 
 
 | Angka | Definisi |
 |---|---|
-| Total tower | Baseline 4.976 bila tanpa filter; jumlah record bila difilter |
-| Sudah di-assessment | Skor AHI terisi dibagi baseline (tanpa filter) atau dibagi jumlah record (dengan filter) |
+| Total tower | Jumlah nama tower unik di Eval_RST_Tower, mengikuti data dan filter |
+| Sudah di-assessment | Skor AHI terisi dibagi total tower |
 | Joint kabel | Kolom JOINT SKTT dan JOINT SKTET di Rekap RST. Tidak dijumlahkan dengan tower |
 | Tower sudah diuji (IL2) | Pengujian terbaru punya minimal satu nilai leg A–D |
 | Belum diuji (IL2) | Tower di Eval_RST_Tower tanpa nilai leg pada pengujian terbaru, atau tanpa catatan |
@@ -91,7 +91,7 @@ Kriteria buruk menurut header sheet: R ≥ 10 Ω; untuk lima tower terdekat GI, 
 
 ## Perlu dikonfirmasi pemilik data
 
-1. Tower mana saja yang belum masuk ke Eval_RST_Tower (4.973 dibanding baseline 4.976; Rekap RST menulis 4.975)?
+1. Rekap RST menulis 4.975 tower, sedangkan Eval_RST_Tower berisi 4.973. Dua tower mana yang belum masuk?
 2. Apa arti kode CI 1 dan 6 di IL1?
 3. Adakah sumber yang mencatat inspeksi IL1 berhasil normal? Tanpa itu, cakupan inspeksi tidak bisa dihitung.
 4. Apakah definisi "Selesai" di ROW sudah sesuai?

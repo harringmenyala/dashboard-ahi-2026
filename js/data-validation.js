@@ -1,22 +1,13 @@
 // Pemeriksaan kualitas data. Selisih hanya dilaporkan, tidak pernah dikoreksi otomatis.
-import { BASELINE_TOWER } from './config.js';
 import { fmt } from './aggregation.js';
-
-export function reconcile(ahi, rekap) {
-  const n = ahi.records.length, d = BASELINE_TOWER - n;
-  if (!d && (!rekap?.totalTower || rekap.totalTower === BASELINE_TOWER)) return null;
-  const bagian = [`baseline <b>${fmt(BASELINE_TOWER)}</b> tower`, `Eval_RST_Tower <b>${fmt(n)}</b> tower beridentitas unik`];
-  if (rekap?.totalTower) bagian.push(`Rekap RST <b>${fmt(rekap.totalTower)}</b> tower`);
-  const kosong = ahi.info.tanpaId;
-  return `<b>Rekonsiliasi populasi tower.</b> ${bagian.join(', ')}. Selisih baseline terhadap data detail: <b>${fmt(Math.abs(d))}</b> tower ${d >= 0 ? 'kurang' : 'lebih'}.`
-    + (kosong.length ? ` Ada ${kosong.length} baris tanpa identitas tower (baris ${kosong.join(', ')}) yang tidak dihitung.` : '')
-    + ' Angka tidak dikoreksi otomatis.';
-}
 
 export function qualityNotes(data) {
   const { ahi, il1, il2, row } = data, out = { ahi: [], il1: [], il2: [], row: [] };
   for (const k in out) if (data[k]?.missing.length) out[k].push(`Kolom opsional tidak ditemukan: ${data[k].missing.join(', ')}.`);
   if (ahi) {
+    const n = ahi.records.length, rk = data.rekap?.totalTower;
+    out.ahi.push(`Total tower dihitung dari data: ${fmt(n)} tower beridentitas unik di Eval_RST_Tower.${rk && rk !== n ? ` Rekap RST menulis ${fmt(rk)}, selisih ${fmt(Math.abs(rk - n))}.` : ''}`);
+    if (ahi.info.tanpaId.length) out.ahi.push(`${fmt(ahi.info.tanpaId.length)} baris tanpa identitas tower tidak dihitung (baris ${ahi.info.tanpaId.slice(0, 10).join(', ')}).`);
     if (ahi.info.dobel.length) out.ahi.push(`${ahi.info.dobel.length} baris dengan nama tower ganda tidak dihitung (baris ${ahi.info.dobel.slice(0, 10).join(', ')}).`);
     const beda = ahi.records.filter(r => r.teg === '500' && r.jenis === 'Tower SUTT').length;
     if (beda) out.ahi.push(`${fmt(beda)} tower bertegangan 500 kV memakai nama "TOWER SUTT". Tegangan mengikuti kolom Teg kV, jenis aset mengikuti nama tower.`);

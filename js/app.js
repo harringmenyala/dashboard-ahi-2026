@@ -1,7 +1,7 @@
 import { SOURCES, AUTO_REFRESH_MINUTES, SHEET_ID } from './config.js';
 import { loadCSV } from './sheets-api.js';
 import { transformAhi, transformIl1, transformIl2, transformRow, transformRekap, masterIndex, rawFields } from './data-transform.js';
-import { reconcile, qualityNotes } from './data-validation.js';
+import { qualityNotes } from './data-validation.js';
 import { esc } from './aggregation.js';
 import { getFilters, setFilter, renderFilters } from './filters.js';
 import { renderCharts, clearCharts } from './charts.js';
@@ -34,9 +34,10 @@ async function show(tabId, { force = false, quiet = false } = {}) {
   document.querySelectorAll('nav a').forEach(a => a.setAttribute('aria-current', a.dataset.tab === tabId ? 'page' : 'false'));
   $('judul').textContent = tab.title; $('desc').textContent = tab.desc;
   $('sumber').textContent = SOURCES[tab.source].sheet;
-  $('sumber').href = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit#gid=${SOURCES[tab.source].gid}`;
+  if (SOURCES[tab.source].gid) $('sumber').href = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit#gid=${SOURCES[tab.source].gid}`;
+  else $('sumber').removeAttribute('href');
   $('refresh').disabled = true; $('refresh').classList.add('busy');
-  if (!quiet) { clearCharts(); $('isi').hidden = true; $('memuat').hidden = false; $('memuat-teks').textContent = `Memuat ${SOURCES[tab.source].sheet} dari Google Sheets…`; $('pesan').innerHTML = ''; }
+  if (!quiet) { clearCharts(); $('isi').hidden = true; $('memuat').hidden = false; $('memuat-teks').textContent = `Memuat ${SOURCES[tab.source].sheet}…`; $('pesan').innerHTML = ''; }
   try {
     // Eval_RST_Tower adalah master populasi tower, jadi selalu dimuat lebih dulu.
     const rekap = tabId === 'ahi' ? ensure('rekap', force).catch(e => { meta.rekap = { error: e.message }; }) : null;
@@ -72,8 +73,7 @@ function render() {
   $('update').textContent = `${jam(m.at)}${m.from === 'cache' ? ' (cache)' : ''}`;
   const pesan = [];
   if (m.from === 'stale') pesan.push(note('warn', `<b>Google Sheets tidak dapat dihubungi.</b> ${esc(m.error)}. Yang tampil adalah data tersimpan dari ${jam(m.at)}.`));
-  const rec = current === 'ahi' && reconcile(data.ahi, data.rekap);
-  if (rec) pesan.push(note('warn', rec));
+  if (m.from === 'snapshot') pesan.push(note('info', `Data per <b>${jam(m.at)}</b>. Perubahan di Google Sheets setelah waktu itu belum masuk ke halaman ini.`));
   $('pesan').innerHTML = pesan.join('');
 
   $('kpi').innerHTML = v.kpis.map(k => `<div class="kpi${k.lead ? ' lead' : ''}"><span>${esc(k.label)}</span><strong>${k.html ? k.value : esc(k.value)}</strong><em>${esc(k.note)}</em></div>`).join('');
@@ -108,6 +108,6 @@ const fromHash = () => (TABS[location.hash.slice(1)] ? location.hash.slice(1) : 
 addEventListener('hashchange', () => { scrollTo(0, 0); show(fromHash()); });
 setInterval(() => {
   const m = meta[TABS[current].source];
-  if (!document.hidden && !$('dlg').open && m?.at && Date.now() - m.at > AUTO_REFRESH_MINUTES * 60_000) show(current, { force: true, quiet: true });
+  if (!document.hidden && !$('dlg').open && m?.at && m.from !== 'snapshot' && Date.now() - m.at > AUTO_REFRESH_MINUTES * 60_000) show(current, { force: true, quiet: true });
 }, 60_000);
 show(fromHash());
