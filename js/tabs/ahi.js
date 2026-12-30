@@ -52,7 +52,7 @@ export default {
         param[0] && `Pemicu terbanyak adalah ${esc(param[0][0].toLowerCase())}, dengan nilai 4 atau 5 pada ${fmt(param[0][1][0] + param[0][1][1])} tower.`,
       ],
       charts: [
-        { title: 'Distribusi AHI', sub: 'Jumlah tower per kategori', type: 'bar', data: { labels: AHI.map(a => a.name), datasets: [{ label: 'Tower', color: COLOR.primary, colors: AHI.map(a => a.color), data: AHI.map(a => c.get(a.v) ?? 0) }] } },
+        { title: 'Distribusi AHI', sub: 'Jumlah dan persentase tower per kategori', type: 'pie', data: { labels: AHI.map(a => a.name), datasets: [{ label: 'Tower', color: COLOR.primary, colors: AHI.map(a => a.color), data: AHI.map(a => c.get(a.v) ?? 0) }] } },
         { title: 'AHI per UPT', sub: 'Urut dari tower AHI 4–5 terbanyak', type: 'hbar', stacked: true, data: cross(rows, 'upt', 'ahi', SERIES, { sortBy: [3, 4] }), onPick: v => pick('upt', v) },
         { title: 'Pemicu nilai 4 dan 5', sub: 'Jumlah tower per parameter; satu tower bisa punya beberapa pemicu', type: 'hbar', stacked: true, data: { labels: param.map(p => p[0]), datasets: [3, 4].map((i, j) => ({ label: `Nilai ${i + 1}`, color: AHI[i].color, data: param.map(p => p[1][j]) })) } },
         { title: 'AHI per ULTG', sub: 'Urut dari tower AHI 4–5 terbanyak', type: 'hbar', stacked: true, span: 2, data: cross(rows, 'ultg', 'ahi', SERIES, { sortBy: [3, 4] }), onPick: v => pick('ultg', v) },

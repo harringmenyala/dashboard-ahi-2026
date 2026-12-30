@@ -28,7 +28,23 @@ const labelPlugin = {
 };
 Chart.register(labelPlugin);
 
-// spec: { title, sub, type: 'bar'|'hbar'|'line'|'share', data: {labels, datasets}, stacked, span, onPick, unit }
+// Persentase di dalam irisan pie. Irisan kecil cukup dibaca di legenda.
+const pieLabels = {
+  id: 'persen',
+  afterDatasetsDraw(c) {
+    const { ctx } = c, d = c.data.datasets[0].data, sum = d.reduce((a, v) => a + v, 0);
+    ctx.save(); ctx.font = '650 13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    c.getDatasetMeta(0).data.forEach((p, i) => {
+      if (d[i] / sum < 0.08) return;
+      const { x, y } = p.tooltipPosition(true), [r, g, b] = c.data.datasets[0].backgroundColor[i].match(/\w\w/g).map(h => parseInt(h, 16));
+      ctx.fillStyle = 0.3 * r + 0.59 * g + 0.11 * b > 140 ? '#14304c' : '#fff';
+      ctx.fillText(pct(d[i], sum), x, y);
+    });
+    ctx.restore();
+  },
+};
+
+// spec: { title, sub, type: 'bar'|'hbar'|'line'|'share'|'pie', data: {labels, datasets}, stacked, span, onPick, unit }
 export function renderCharts(el, specs) {
   el.innerHTML = specs.map((s, i) => {
     const { labels, datasets } = s.data, empty = !labels.length || datasets.every(d => d.data.every(v => !v));
@@ -38,6 +54,7 @@ export function renderCharts(el, specs) {
       <header><div><h3>${esc(s.title)}</h3>${s.sub ? `<p>${esc(s.sub)}</p>` : ''}</div>${empty ? '' : `<button type="button" class="link" data-t="${i}" aria-expanded="false">Tabel</button>`}</header>
       ${empty ? '<div class="empty">Tidak ada data untuk filter ini.</div>' : `
       ${datasets.length > 1 ? `<div class="legend">${datasets.map(d => `<span><i style="background:${d.color}"></i>${esc(d.label)}</span>`).join('')}</div>` : ''}
+      ${s.type === 'pie' ? `<div class="legend">${labels.map((l, j) => `<span><i style="background:${datasets[0].colors[j]}"></i>${esc(l)}: <b>${fmt(datasets[0].data[j])}</b> (${pct(datasets[0].data[j], datasets[0].data.reduce((a, v) => a + v, 0))})</span>`).join('')}</div>` : ''}
       <div class="plot" style="min-height:${h}px"><canvas data-c="${i}" role="img" aria-label="${esc(s.title)}. Buka tampilan Tabel untuk angkanya."></canvas></div>
       <div class="mini" hidden><table><thead><tr><th></th>${datasets.map(d => `<th>${esc(d.label)}</th>`).join('')}${datasets.length > 1 ? '<th>Total</th>' : ''}</tr></thead>
       <tbody>${labels.map((l, j) => `<tr><th>${esc(l)}</th>${datasets.map(d => `<td>${fmt(d.data[j])}</td>`).join('')}${datasets.length > 1 ? `<td>${fmt(total(j))}</td>` : ''}</tr>`).join('')}</tbody></table></div>`}
@@ -52,7 +69,18 @@ export function renderCharts(el, specs) {
   el.querySelectorAll('canvas').forEach(cv => draw(cv, specs[cv.dataset.c]));
 }
 
+function drawPie(cv, s) {
+  const d = s.data.datasets[0], sum = d.data.reduce((a, v) => a + v, 0);
+  live.push(new Chart(cv, {
+    type: 'pie', plugins: [pieLabels],
+    data: { labels: s.data.labels, datasets: [{ data: d.data, backgroundColor: d.colors, borderColor: '#fff', borderWidth: d.data.filter(Boolean).length > 1 ? 2 : 0 }] },
+    options: { maintainAspectRatio: false, radius: c => Math.min(135, c.chart.width / 2 - 6, c.chart.height / 2 - 6), plugins: { legend: { display: false }, angka: { show: false },
+      tooltip: { backgroundColor: '#0c2a47', padding: 10, callbacks: { label: c => ` ${fmt(c.raw)} tower (${pct(c.raw, sum)})` } } } },
+  }));
+}
+
 function draw(cv, s) {
+  if (s.type === 'pie') return drawPie(cv, s);
   const horiz = s.type === 'hbar' || s.type === 'share', line = s.type === 'line', share = s.type === 'share';
   const sum = s.data.labels.map((_, i) => s.data.datasets.reduce((a, d) => a + (d.data[i] || 0), 0));
   const stacked = share || !!s.stacked;

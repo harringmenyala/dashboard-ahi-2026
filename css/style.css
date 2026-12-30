@@ -77,6 +77,7 @@ main{margin-left:var(--strip);padding:22px 24px 48px;max-width:1760px}
 .link{border:0;background:none;color:var(--blue);font-weight:600;font-size:12.5px;cursor:pointer;padding:2px 4px}
 .link:hover{text-decoration:underline}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-bottom:6px}
+.legend b{color:var(--ink);font-weight:650}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .plot{position:relative;flex:1}.plot canvas{position:absolute;inset:0}
 .empty{padding:50px 10px;text-align:center;color:var(--mute)}
