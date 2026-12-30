@@ -111,3 +111,12 @@ setInterval(() => {
   if (!document.hidden && !$('dlg').open && m?.at && m.from !== 'snapshot' && Date.now() - m.at > AUTO_REFRESH_MINUTES * 60_000) show(current, { force: true, quiet: true });
 }, 60_000);
 show(fromHash());
+
+// Sidebar terbuka saat kursor mengarah ke sana. Di layar sentuh, strip tepinya diketuk.
+const side = document.querySelector('aside');
+side.addEventListener('pointerenter', e => e.pointerType === 'mouse' && side.classList.add('open'));
+side.addEventListener('pointerleave', e => e.pointerType === 'mouse' && side.classList.remove('open'));
+document.addEventListener('pointerup', e => {
+  if (e.pointerType === 'mouse') return;
+  side.classList.toggle('open', !!e.target.closest('.handle') && !side.classList.contains('open'));
+});
